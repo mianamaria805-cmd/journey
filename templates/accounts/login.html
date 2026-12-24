@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 460px; margin: 0 auto;">
+    <h2 style="border-left: none; padding-left: 0; text-align: center;">Вход в личный кабинет</h2>
+
+    {% if form.errors %}
+        <div class="message error">Неверный логин или пароль. Попробуйте ещё раз.</div>
+    {% endif %}
+
+    <form method="post" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="width: 100%;">Войти</button>
+    </form>
+</div>
+{% endblock %}

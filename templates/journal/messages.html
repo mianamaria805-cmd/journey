@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Обращения учеников{% endblock %}
+
+{% block content %}
+<h2>Обращения учеников</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+{% if appeals %}
+    {% for a in appeals %}
+    <div class="card">
+        <p style="font-size: 14px; color: #7b849a; margin-bottom: 6px;">
+            {{ a.created_at|date:"d.m.Y H:i" }} · {{ a.student.full_name }}
+            {% if a.is_reviewed %}· <span style="color: #24b25a;">рассмотрено</span>{% else %}· <span style="color: #e04b4b;">новое</span>{% endif %}
+        </p>
+        <p style="margin-bottom: 12px;"><strong>Сообщение:</strong> {{ a.message }}</p>
+
+        {% if a.admin_comment %}
+            <p style="margin-bottom: 12px;"><strong>Ответ администратора:</strong> {{ a.admin_comment }}</p>
+        {% endif %}
+
+        <form method="post" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+            {% csrf_token %}
+            <input type="hidden" name="appeal_id" value="{{ a.id }}">
+            <p>
+                <label for="admin_comment_{{ a.id }}">Комментарий администратора</label>
+                <textarea id="admin_comment_{{ a.id }}" name="admin_comment" rows="2" class="form-control">{{ a.admin_comment }}</textarea>
+            </p>
+            <button type="submit" class="btn-secondary">Отметить как рассмотренное</button>
+        </form>
+    </div>
+    {% endfor %}
+{% else %}
+<p class="empty">Обращений пока нет.</p>
+{% endif %}
+{% endblock %}

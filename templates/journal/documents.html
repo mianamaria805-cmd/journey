@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Выходные документы{% endblock %}
+
+{% block content %}
+<h2>Выходные документы</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<div class="card">
+    <form method="get" class="form" style="box-shadow:none; padding:0; margin:0; max-width:none;">
+        <p>
+            <label for="q">Поиск по ФИО или группе</label>
+            <input type="text" name="q" id="q" class="form-control" value="{{ query }}" placeholder="Например: Алексеев или ИС-21">
+        </p>
+        <button type="submit">Найти</button>
+    </form>
+</div>
+
+{% if students %}
+<table class="table">
+    <tr>
+        <th>ФИО</th>
+        <th>Группа</th>
+        <th>Успеваемость</th>
+        <th>Перевод в другую школу</th>
+    </tr>
+    {% for s in students %}
+    <tr>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.group|default:"—" }}</td>
+        <td>
+            <a class="btn" href="{% url 'journal:admin_document_view' s.id 'progress' %}">Сформировать</a>
+        </td>
+        <td>
+            <a class="btn btn-secondary" href="{% url 'journal:admin_document_view' s.id 'transfer' %}">Сформировать</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Студенты не найдены.</p>
+{% endif %}
+{% endblock %}

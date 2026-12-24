@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Расписание{% endblock %}
+
+{% block content %}
+<h2>Управление расписанием</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<h3>Добавить пару</h3>
+
+{% if messages %}
+    {% for m in messages %}
+        {% if m.tags == 'error' %}
+            <div class="message error">{{ m }}</div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="card" style="max-width: 640px;">
+    <form method="post" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Добавить в расписание</button>
+    </form>
+</div>
+
+<h3>Текущее расписание</h3>
+
+{% if entries %}
+    {% regroup entries by get_day_display as day_list %}
+    {% for day in day_list %}
+    <div class="card">
+        <h3 style="margin-top: 0;">{{ day.grouper }}</h3>
+        <table class="table" style="margin-bottom: 0;">
+            <tr>
+                <th>Время</th>
+                <th>Группа</th>
+                <th>Предмет</th>
+                <th>Преподаватель</th>
+                <th>Аудитория</th>
+            </tr>
+            {% for e in day.list %}
+            <tr>
+                <td>{{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }}</td>
+                <td>{{ e.group }}</td>
+                <td>{{ e.subject }}</td>
+                <td>{{ e.teacher.short_name }}</td>
+                <td>{{ e.room|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+{% else %}
+    <p class="empty">Расписание пока пустое.</p>
+{% endif %}
+{% endblock %}

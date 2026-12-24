@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет ученика{% endblock %}
+
+{% block content %}
+<h2>Личный кабинет ученика</h2>
+<p style="margin-bottom: 18px; color: #7b849a;">
+    {{ user.full_name }} {% if user.group %}· группа {{ user.group }}{% endif %}
+</p>
+
+<div class="tabs">
+    <a href="{% url 'journal:student_dashboard' %}" class="active">Обзор</a>
+    <a href="{% url 'journal:student_journal' %}">Журнал</a>
+    <a href="{% url 'journal:student_debts' %}">Задолженности</a>
+    <a href="{% url 'journal:student_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:student_teachers_subjects' %}">Учителя и предметы</a>
+</div>
+
+<h3>Расписание на сегодня</h3>
+{% if schedule %}
+<table class="table">
+    <tr><th>Время</th><th>Предмет</th><th>Преподаватель</th><th>Аудитория</th></tr>
+    {% for s in schedule %}
+    <tr>
+        <td>{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td>
+        <td>{{ s.subject }}</td>
+        <td>{{ s.teacher.short_name }}</td>
+        <td>{{ s.room|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">На сегодня пар нет.</p>
+{% endif %}
+
+<h3>Последние оценки</h3>
+{% if grades %}
+<table class="table">
+    <tr><th>Дата</th><th>Предмет</th><th>Оценка</th><th>Преподаватель</th><th>Комментарий</th></tr>
+    {% for g in grades %}
+    <tr>
+        <td>{{ g.date|date:"d.m.Y" }}</td>
+        <td>{{ g.subject }}</td>
+        <td><strong>{{ g.value }}</strong></td>
+        <td>{{ g.teacher.short_name }}</td>
+        <td>{{ g.comment|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Оценок пока нет.</p>
+{% endif %}
+
+<h3>Задолженности</h3>
+{% if debts %}
+<table class="table">
+    <tr><th>Предмет</th><th>Описание</th></tr>
+    {% for d in debts %}
+    <tr>
+        <td>{{ d.subject }}</td>
+        <td>{{ d.description|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Задолженностей нет.</p>
+{% endif %}
+
+<h3>Домашние задания</h3>
+{% if homeworks %}
+<table class="table">
+    <tr><th>Предмет</th><th>Задание</th><th>Срок сдачи</th><th>Файл</th></tr>
+    {% for h in homeworks %}
+    <tr>
+        <td>{{ h.subject }}</td>
+        <td>{{ h.title }}</td>
+        <td>{{ h.due_date|date:"d.m.Y"|default:"—" }}</td>
+        <td>{% if h.file %}<a href="{{ h.file.url }}" target="_blank">Скачать</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Домашних заданий нет.</p>
+{% endif %}
+
+<h3>Сообщение администратору</h3>
+<div class="card">
+    <form method="post" action="{% url 'journal:create_appeal' %}" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ appeal_form.as_p }}
+        <button type="submit">Отправить обращение</button>
+    </form>
+</div>
+{% endblock %}

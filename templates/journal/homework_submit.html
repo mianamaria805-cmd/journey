@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Сдать задание{% endblock %}
+
+{% block content %}
+<h2>Сдать задание: {{ homework.title }}</h2>
+
+<div class="card" style="max-width: 560px;">
+    <p><strong>Предмет:</strong> {{ homework.subject }}</p>
+    <p><strong>Преподаватель:</strong> {{ homework.teacher.full_name }}</p>
+    <p style="margin: 12px 0;">{{ homework.description }}</p>
+
+    {% if existing %}
+        <p style="color:#24b25a; font-weight:600;">Ответ уже отправлен:</p>
+        <p><a href="{{ existing.file.url }}" target="_blank">Скачать мой файл</a></p>
+        <p style="color:#7b849a; font-size:13px;">Можно заменить файл, отправив новый.</p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Отправить ответ</button>
+        <a class="btn btn-secondary" href="{% url 'journal:student_homeworks' %}">Назад</a>
+    </form>
+</div>
+{% endblock %}

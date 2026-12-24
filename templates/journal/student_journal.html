@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Мой журнал{% endblock %}
+
+{% block content %}
+<h2>Мой журнал</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:student_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:student_journal' %}" class="active">Журнал</a>
+    <a href="{% url 'journal:student_debts' %}">Задолженности</a>
+    <a href="{% url 'journal:student_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:student_teachers_subjects' %}">Учителя и предметы</a>
+</div>
+
+{% if subjects %}
+<div style="overflow-x: auto;">
+<table class="table" style="min-width: 700px;">
+    <tr>
+        <th>Предмет</th>
+        {% for d in dates %}
+            <th style="text-align:center;">{{ d|date:"d.m" }}</th>
+        {% endfor %}
+    </tr>
+    {% for row in rows %}
+    <tr>
+        <td><strong>{{ row.subject.name }}</strong></td>
+        {% for cell in row.cells %}
+        <td style="text-align:center;">
+            {% if cell.grade %}
+                <span style="font-weight:700; color:#2f6fdb;">{{ cell.grade }}</span>
+            {% endif %}
+            {% if cell.att %}
+                {% if cell.att == 'absent' %}
+                    <span style="font-weight:700; color:#e04b4b;">Н</span>
+                {% elif cell.att == 'late' %}
+                    <span style="font-weight:700; color:#ffb547;">Н/Б</span>
+                {% else %}
+                    <span style="font-weight:700; color:#24b25a;">+</span>
+                {% endif %}
+            {% endif %}
+        </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+</div>
+<p style="color:#7b849a; font-size:13px; margin-top:8px;">
+    Синим — оценка. + — присутствовал. Н — отсутствовал. Н/Б — нет по болезни.
+</p>
+{% else %}
+<p class="empty">Пока нет данных для журнала.</p>
+{% endif %}
+{% endblock %}

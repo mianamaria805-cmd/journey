@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Выдать домашнее задание{% endblock %}
+
+{% block content %}
+<h2>Выдать домашнее задание</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}" class="active">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}">Задолженности</a>
+</div>
+
+<div class="card" style="max-width: 720px;">
+    <p style="color: #7b849a; font-size: 14px; margin-bottom: 16px;">
+        Выберите группу, предмет, отметьте учеников, укажите способ сдачи (файл или письменно на паре).
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Выдать задание</button>
+    </form>
+</div>
+{% endblock %}

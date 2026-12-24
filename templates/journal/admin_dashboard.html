@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Админ-панель{% endblock %}
+
+{% block content %}
+<h2>Панель администратора</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<h3>Студенты</h3>
+{% if students %}
+<table class="table">
+    <tr><th>ФИО</th><th>Email</th><th>Группа</th><th>Действие</th></tr>
+    {% for s in students %}
+    <tr>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.email }}</td>
+        <td>{{ s.group|default:"—" }}</td>
+        <td>
+            <a class="btn btn-danger" href="{% url 'journal:admin_expel_student' s.id %}"
+               onclick="return confirm('Отчислить ученика {{ s.full_name }}?');">Отчислить</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Студентов пока нет.</p>
+{% endif %}
+
+<h3>Преподаватели</h3>
+{% if teachers %}
+<table class="table">
+    <tr><th>ФИО</th><th>Email</th></tr>
+    {% for t in teachers %}
+    <tr>
+        <td>{{ t.full_name }}</td>
+        <td>{{ t.email }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Преподавателей пока нет.</p>
+{% endif %}
+
+<h3>Группы</h3>
+{% if groups %}
+<table class="table">
+    <tr><th>Название</th></tr>
+    {% for g in groups %}
+    <tr><td>{{ g.name }}</td></tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Групп пока нет.</p>
+{% endif %}
+
+<h3>Предметы</h3>
+{% if subjects %}
+<table class="table">
+    <tr><th>Название</th></tr>
+    {% for sub in subjects %}
+    <tr><td>{{ sub.name }}</td></tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Предметов пока нет.</p>
+{% endif %}
+{% endblock %}

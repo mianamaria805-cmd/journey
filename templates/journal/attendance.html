@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Посещаемость{% endblock %}
+
+{% block content %}
+<h2>Посещаемость студента</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<div class="card">
+    <form method="get" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        <p>
+            <label for="student">Студент</label>
+            <select name="student" id="student" class="form-control" required>
+                <option value="">— выберите студента —</option>
+                {% for s in students %}
+                    <option value="{{ s.id }}" {% if selected_student and selected_student.id == s.id %}selected{% endif %}>
+                        {{ s.full_name }}{% if s.group %} ({{ s.group }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="filter_type">Фильтр</label>
+            <select name="filter_type" id="filter_type" class="form-control">
+                <option value="month" {% if filter_type == 'month' %}selected{% endif %}>По месяцу</option>
+                <option value="day" {% if filter_type == 'day' %}selected{% endif %}>По дню недели</option>
+            </select>
+        </p>
+        <p id="month_block" {% if filter_type != 'month' %}style="display:none;"{% endif %}>
+            <label for="filter_month">Месяц</label>
+            <input type="month" name="filter_value" id="filter_month" class="form-control"
+                   value="{{ filter_value|default:current_month }}">
+        </p>
+        <p id="day_block" {% if filter_type != 'day' %}style="display:none;"{% endif %}>
+            <label for="filter_day">День недели</label>
+            <select name="filter_day" id="filter_day" class="form-control">
+                <option value="">— любой —</option>
+                {% for num, name in days_of_week %}
+                    <option value="{{ num }}" {% if filter_day == num|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit">Показать</button>
+    </form>
+</div>
+
+{% if selected_student %}
+    <h3>Посещаемость: {{ selected_student.full_name }}</h3>
+
+    {% if days %}
+        <div class="card" style="padding: 0;">
+            <table class="table" style="margin-bottom: 0;">
+                <tr>
+                    <th>Дата</th>
+                    <th>День</th>
+                    <th>Время</th>
+                    <th>Предмет</th>
+                    <th>Преподаватель</th>
+                    <th>Статус</th>
+                </tr>
+                {% for day in days %}
+                    {% for r in day.records %}
+                    <tr>
+                        <td>{{ day.date|date:"d.m.Y" }}</td>
+                        <td>{{ day.weekday }}</td>
+                        <td>{{ r.schedule_entry.start_time|time:"H:i" }}–{{ r.schedule_entry.end_time|time:"H:i" }}</td>
+                        <td>{{ r.schedule_entry.subject }}</td>
+                        <td>{{ r.schedule_entry.teacher.short_name }}</td>
+                        <td>
+                            {% if r.status == 'present' %}
+                                <span style="color:#24b25a; font-weight:700;">+</span>
+                            {% elif r.status == 'absent' %}
+                                <span style="color:#e04b4b; font-weight:700;">Н</span>
+                            {% elif r.status == 'late' %}
+                                <span style="color:#ffb547; font-weight:700;">Н/Б</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">За выбранный период записей нет.</p>
+    {% endif %}
+{% endif %}
+
+<script>
+    const filterType = document.getElementById('filter_type');
+    const monthBlock = document.getElementById('month_block');
+    const dayBlock = document.getElementById('day_block');
+    function toggleFilters() {
+        if (filterType.value === 'month') {
+            monthBlock.style.display = 'block';
+            dayBlock.style.display = 'none';
+        } else {
+            monthBlock.style.display = 'none';
+            dayBlock.style.display = 'block';
+        }
+    }
+    filterType.addEventListener('change', toggleFilters);
+    toggleFilters();
+</script>
+{% endblock %}

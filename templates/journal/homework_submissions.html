@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Ответы на задание{% endblock %}
+
+{% block content %}
+<h2>Ответы на задание: {{ homework.title }}</h2>
+<p style="color:#7b849a; margin-bottom: 14px;">
+    {{ homework.group }} · {{ homework.subject }} · {{ homework.teacher.full_name }}
+</p>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}" class="active">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}">Задолженности</a>
+</div>
+
+{% if submissions %}
+<table class="table">
+    <tr><th>Ученик</th><th>Файл</th><th>Комментарий</th><th>Отправлено</th></tr>
+    {% for s in submissions %}
+    <tr>
+        <td>{{ s.student.full_name }}</td>
+        <td><a href="{{ s.file.url }}" target="_blank">Скачать</a></td>
+        <td>{{ s.comment|default:"—" }}</td>
+        <td>{{ s.submitted_at|date:"d.m.Y H:i" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Пока никто не сдал задание.</p>
+{% endif %}
+{% endblock %}

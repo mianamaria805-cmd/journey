@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Журнал{% endblock %}
+
+{% block content %}
+<h2>Журнал: {{ entry.group }} — {{ entry.subject }}</h2>
+<p style="color:#7b849a; margin-bottom: 14px;">
+    {{ entry.get_day_display }}, {{ entry.start_time|time:"H:i" }}–{{ entry.end_time|time:"H:i" }}, ауд. {{ entry.room|default:"—" }}
+</p>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}" class="active">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}">Задолженности</a>
+</div>
+
+{% if rows %}
+<form method="post">
+    {% csrf_token %}
+    <div style="overflow-x: auto;">
+    <table class="table" style="min-width: 900px;">
+        <tr>
+            <th>Ученик</th>
+            {% for d in dates %}
+                <th style="text-align:center;">{{ d|date:"d.m" }}</th>
+            {% endfor %}
+        </tr>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.student.full_name }}</td>
+            {% for cell in row.cells %}
+            <td style="text-align:center;">
+                <select name="cell_{{ row.student.id }}_{{ cell.date|date:'Y-m-d' }}"
+                        style="width:64px; padding:4px; border-radius:6px; border:1px solid #cdd5e3;">
+                    <option value="" {% if cell.value == '' %}selected{% endif %}>—</option>
+                    <option value="2" {% if cell.value == '2' %}selected{% endif %}>2</option>
+                    <option value="3" {% if cell.value == '3' %}selected{% endif %}>3</option>
+                    <option value="4" {% if cell.value == '4' %}selected{% endif %}>4</option>
+                    <option value="5" {% if cell.value == '5' %}selected{% endif %}>5</option>
+                    <option value="present" {% if cell.value == 'present' %}selected{% endif %}>+</option>
+                    <option value="absent" {% if cell.value == 'absent' %}selected{% endif %}>Н</option>
+                    <option value="late" {% if cell.value == 'late' %}selected{% endif %}>Н/Б</option>
+                </select>
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    <p style="margin-top: 14px;">
+        <button type="submit">Сохранить</button>
+    </p>
+</form>
+<p style="color:#7b849a; font-size:13px; margin-top:8px;">
+    2–5 — оценка. + — присутствовал. Н — отсутствовал. Н/Б — нет по болезни.
+</p>
+{% else %}
+<p class="empty">В группе нет учеников.</p>
+{% endif %}
+{% endblock %}

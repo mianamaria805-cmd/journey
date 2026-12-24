@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<h2>Наполнение главной страницы</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}" >Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<h3>Добавить запись в раздел</h3>
+<div class="card" style="max-width: 640px;">
+    <p style="color:#7b849a; font-size:13px;">
+        Для баннера выберите раздел «Баннер» и загрузите картинку в поле «Файл».
+        Для мероприятий можно прикрепить фото так же — в поле «Файл».
+    </p>
+    <form method="post" enctype="multipart/form-data" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Добавить запись</button>
+    </form>
+</div>
+
+<h3>Существующие записи</h3>
+{% if items %}
+<table class="table">
+    <tr>
+        <th>Раздел</th>
+        <th>Заголовок</th>
+        <th>Текст</th>
+        <th>Фото / Файл</th>
+        <th>Действие</th>
+    </tr>
+    {% for i in items %}
+    <tr>
+        <td>{{ i.section.title }}</td>
+        <td>{{ i.title|default:"—" }}</td>
+        <td>{{ i.text|truncatechars:60|default:"—" }}</td>
+        <td>
+            {% if i.file %}
+                {% if ".jpg" in i.file.name or ".jpeg" in i.file.name or ".png" in i.file.name or ".webp" in i.file.name or ".gif" in i.file.name %}
+                    <img src="{{ i.file.url }}" style="max-width:70px; border-radius:6px;">
+                {% else %}
+                    <a href="{{ i.file.url }}" target="_blank">Скачать</a>
+                {% endif %}
+            {% else %}
+                —
+            {% endif %}
+        </td>
+        <td>
+            <a class="btn" href="{% url 'journal:admin_home_item_edit' i.id %}">Редактировать</a>
+            <a class="btn btn-danger" href="{% url 'journal:admin_home_item_delete' i.id %}"
+               onclick="return confirm('Удалить запись?');">Удалить</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Записей пока нет.</p>
+{% endif %}
+{% endblock %}

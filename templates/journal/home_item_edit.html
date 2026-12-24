@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Редактирование записи{% endblock %}
+
+{% block content %}
+<h2>Редактирование записи</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:admin_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:admin_create_schedule' %}">Расписание</a>
+    <a href="{% url 'journal:admin_attendance' %}">Посещаемость</a>
+    <a href="{% url 'journal:admin_credentials' %}">Логины и пароли</a>
+    <a href="{% url 'journal:admin_messages' %}">Обращения</a>
+    <a href="{% url 'journal:admin_documents' %}">Выходные документы</a>
+    <a href="{% url 'journal:admin_home_content' %}">Главная страница</a>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <p style="color:#7b849a; font-size:13px;">
+        Раздел: <strong>{{ item.section.title }}</strong>
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Сохранить изменения</button>
+        <a class="btn btn-secondary" href="{% url 'journal:admin_home_content' %}">Отмена</a>
+    </form>
+</div>
+{% endblock %}

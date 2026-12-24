@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Выходной документ{% endblock %}
+
+{% block content %}
+<div id="doc" class="card" style="max-width: 900px; margin: 0 auto; padding: 28px;">
+    <h2 style="border-left: none; padding-left: 0; text-align: center;">
+        {% if doc_type == 'transfer' %}
+            СПРАВКА ОБ ОБУЧЕНИИ (ДЛЯ ПЕРЕВОДА)
+        {% else %}
+            ВЕДОМОСТЬ УСПЕВАЕМОСТИ И ПОСЕЩАЕМОСТИ
+        {% endif %}
+    </h2>
+
+    <p><strong>ФИО:</strong> {{ student.full_name }}</p>
+    <p><strong>Группа:</strong> {{ student.group|default:"—" }}</p>
+    <p><strong>Период:</strong> {% if start or end %}{{ start|default:"…" }} — {{ end|default:"…" }}{% else %}за всё время{% endif %}</p>
+    <p><strong>Дата формирования:</strong> {{ today|date:"d.m.Y" }}</p>
+    <p><strong>Средний балл (общий):</strong> {{ overall_avg }}</p>
+
+    <h3>Успеваемость по предметам</h3>
+    {% if subject_stats %}
+    <table class="table">
+        <tr>
+            <th>Предмет</th>
+            <th>Количество оценок</th>
+            <th>Средний балл</th>
+        </tr>
+        {% for st in subject_stats %}
+        <tr>
+            <td>{{ st.subject }}</td>
+            <td>{{ st.count }}</td>
+            <td>{{ st.avg }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">Оценок пока нет.</p>
+    {% endif %}
+
+    <h3>Посещаемость</h3>
+    <table class="table">
+        <tr>
+            <th>Присутствовал (+)</th>
+            <th>Отсутствовал (Н)</th>
+            <th>Нет по болезни (Н/Б)</th>
+            <th>Всего записей</th>
+        </tr>
+        <tr>
+            <td>{{ att_stats.present }}</td>
+            <td>{{ att_stats.absent }}</td>
+            <td>{{ att_stats.late }}</td>
+            <td>{{ att_stats.total }}</td>
+        </tr>
+    </table>
+
+    <h3>Участие в мероприятиях</h3>
+    {% if events %}
+    <table class="table">
+        <tr><th>Мероприятие</th><th>Описание</th></tr>
+        {% for e in events %}
+        <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.text }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">Мероприятия не зафиксированы.</p>
+    {% endif %}
+
+    {% if doc_type == 'transfer' %}
+    <h3>Заключение</h3>
+    <p>
+        Настоящая справка подтверждает, что ученик {{ student.full_name }} обучался в группе
+        {{ student.group|default:"—" }}, имеет средний балл {{ overall_avg }} и посещаемость:
+        присутствовал — {{ att_stats.present }}, отсутствовал — {{ att_stats.absent }},
+        нет по болезни — {{ att_stats.late }}. Участие в мероприятиях учтено.
+        Документ сформирован для перевода в другую образовательную организацию.
+    </p>
+    {% endif %}
+</div>
+
+<p style="max-width: 900px; margin: 20px auto; display: flex; gap: 10px; justify-content: center;">
+    <a class="btn btn-secondary" href="{% url 'journal:admin_documents' %}">Назад к списку</a>
+    <button class="btn" onclick="window.print()">Скачать PDF / Печать</button>
+</p>
+
+<style>
+    @media print {
+        .topbar, .tabs, .messages, .btn, button { display: none !important; }
+        body { background: #fff; }
+        .container { margin: 0; padding: 0; max-width: 100%; }
+        #doc { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+    }
+</style>
+{% endblock %}

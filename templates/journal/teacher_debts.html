@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Задолженности{% endblock %}
+
+{% block content %}
+<h2>Задолженности</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}" class="active">Задолженности</a>
+</div>
+
+<h3>Поставить задолженность</h3>
+<div class="card" style="max-width: 640px;">
+    <form method="post" class="form" style="box-shadow: none; padding: 0; margin: 0; max-width: none;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Добавить задолженность</button>
+    </form>
+</div>
+
+<h3>Список задолженностей</h3>
+<form method="get" style="margin-bottom: 14px;">
+    <label for="group">Фильтр по группе:</label>
+    <select name="group" id="group" class="form-control" style="max-width: 240px; display:inline-block;">
+        <option value="">— все —</option>
+        {% for g in groups %}
+            <option value="{{ g.id }}" {% if selected_group == g.id|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" style="margin-left: 8px;">Показать</button>
+</form>
+
+{% if debts %}
+<table class="table">
+    <tr>
+        <th>Ученик</th>
+        <th>Группа</th>
+        <th>Предмет</th>
+        <th>Описание</th>
+        <th>Дата</th>
+        <th>Статус</th>
+        <th>Действие</th>
+    </tr>
+    {% for d in debts %}
+    <tr>
+        <td>{{ d.student.full_name }}</td>
+        <td>{{ d.student.group|default:"—" }}</td>
+        <td>{{ d.subject }}</td>
+        <td>{{ d.description|default:"—" }}</td>
+        <td>{{ d.created_at|date:"d.m.Y" }}</td>
+        <td>
+            {% if d.is_closed %}
+                <span style="color:#24b25a;">Закрыта</span>
+            {% else %}
+                <span style="color:#e04b4b;">Открыта</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if not d.is_closed %}
+                <a class="btn" href="{% url 'journal:teacher_close_debt' d.id %}">Закрыть</a>
+            {% endif %}
+            <a class="btn btn-danger" href="{% url 'journal:teacher_delete_debt' d.id %}"
+               onclick="return confirm('Удалить задолженность?');">Удалить</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Задолженностей пока нет.</p>
+{% endif %}
+{% endblock %}

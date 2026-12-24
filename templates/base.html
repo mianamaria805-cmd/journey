@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Электронный журнал{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <a href="{% url 'home' %}" class="logo">📘 Электронный журнал</a>
+    <nav>
+        <a href="{% url 'home' %}">Главная</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'journal:redirect_dashboard' %}">Кабинет</a>
+            <a href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+            <a href="{% url 'accounts:logout' %}">Выйти</a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}">Войти</a>
+        {% endif %}
+    </nav>
+</header>
+
+{% if messages %}
+<div class="messages">
+    {% for m in messages %}<div class="message {{ m.tags }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

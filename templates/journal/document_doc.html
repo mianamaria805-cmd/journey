@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выходной документ</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14pt;
+            line-height: 1.5;
+            margin: 2cm;
+            color: #000;
+        }
+        h1 {
+            text-align: center;
+            font-size: 16pt;
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+        h2 {
+            font-size: 14pt;
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+        p {
+            margin: 6px 0;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        table {
+            border-collapse: collapse;
+            width: auto;
+            max-width: 80%;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14pt;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 4px 10px;
+            text-align: left;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14pt;
+        }
+        th {
+            background: #f0f0f0;
+            font-weight: bold;
+            text-align: center;
+        }
+        td.center, th.center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<h1>
+    {% if doc_type == 'transfer' %}
+        СПРАВКА ОБ ОБУЧЕНИИ (ДЛЯ ПЕРЕВОДА)
+    {% else %}
+        ВЕДОМОСТЬ УСПЕВАЕМОСТИ И ПОСЕЩАЕМОСТИ
+    {% endif %}
+</h1>
+
+<p><b>ФИО:</b> {{ student.full_name }}</p>
+<p><b>Группа:</b> {{ student.group|default:"—" }}</p>
+<p><b>Дата формирования:</b> {{ today|date:"d.m.Y" }}</p>
+<p><b>Средний балл (общий):</b> {{ overall_avg }}</p>
+
+<h2>Успеваемость по предметам</h2>
+{% if subject_stats %}
+<table>
+    <tr>
+        <th>Предмет</th>
+        <th class="center">Количество оценок</th>
+        <th class="center">Средний балл</th>
+    </tr>
+    {% for st in subject_stats %}
+    <tr>
+        <td>{{ st.subject }}</td>
+        <td class="center">{{ st.count }}</td>
+        <td class="center">{{ st.avg }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Оценок пока нет.</p>
+{% endif %}
+
+<h2>Посещаемость</h2>
+<table>
+    <tr>
+        <th class="center">Присутствовал (+)</th>
+        <th class="center">Отсутствовал (Н)</th>
+        <th class="center">Нет по болезни (Н/Б)</th>
+        <th class="center">Всего</th>
+    </tr>
+    <tr>
+        <td class="center">{{ att_stats.present }}</td>
+        <td class="center">{{ att_stats.absent }}</td>
+        <td class="center">{{ att_stats.late }}</td>
+        <td class="center">{{ att_stats.total }}</td>
+    </tr>
+</table>
+
+<h2>Участие в мероприятиях</h2>
+{% if events %}
+<table>
+    <tr>
+        <th>Мероприятие</th>
+        <th>Описание</th>
+    </tr>
+    {% for e in events %}
+    <tr>
+        <td>{{ e.title }}</td>
+        <td>{{ e.text }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Мероприятия не зафиксированы.</p>
+{% endif %}
+
+{% if doc_type == 'transfer' %}
+<h2>Заключение</h2>
+<p>
+    Настоящая справка подтверждает, что ученик {{ student.full_name }} обучался в группе
+    {{ student.group|default:"—" }}, имеет средний балл {{ overall_avg }} и посещаемость:
+    присутствовал — {{ att_stats.present }}, отсутствовал — {{ att_stats.absent }},
+    нет по болезни — {{ att_stats.late }}. Участие в мероприятиях учтено.
+    Документ сформирован для перевода в другую образовательную организацию.
+</p>
+{% endif %}
+
+</body>
+</html>

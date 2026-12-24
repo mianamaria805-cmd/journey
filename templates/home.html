@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+{% if banner_items %}
+    {% for b in banner_items %}
+    <section class="banner" style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+        {% if b.file %}
+            <img src="{{ b.file.url }}" alt="Баннер"
+                 style="max-width: 260px; max-height: 160px; border-radius: 10px; object-fit: cover;">
+        {% endif %}
+        <div style="flex:1; min-width: 220px;">
+            <h1>{{ b.title|default:"Электронный журнал" }}</h1>
+            {% if b.text %}<p>{{ b.text|linebreaksbr }}</p>{% endif %}
+        </div>
+    </section>
+    {% endfor %}
+{% else %}
+<section class="banner">
+    <h1>Добро пожаловать в электронный журнал</h1>
+    <p>Важные объявления, расписание, документы, мероприятия и экзамены — в одном месте.</p>
+</section>
+{% endif %}
+
+<style>
+    .accordion {
+        background: #fff; border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        margin-bottom: 14px; overflow: hidden;
+    }
+    .accordion summary {
+        list-style: none; cursor: pointer; padding: 16px 20px;
+        font-size: 18px; font-weight: 700; color: #26324a;
+        display: flex; justify-content: space-between; align-items: center;
+        border-left: 4px solid #2f6fdb;
+    }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::after {
+        content: '▸'; font-size: 18px; color: #2f6fdb; transition: transform 0.2s;
+    }
+    .accordion[open] summary::after { transform: rotate(90deg); }
+    .accordion .accordion-body { padding: 0 20px 18px; }
+    .home-item { padding: 12px 0; border-top: 1px solid #eef1f6; }
+    .home-item:first-child { border-top: none; }
+    .home-item h4 { margin: 0 0 4px; color: #26324a; }
+    .home-item p { margin: 0 0 6px; color: #3a4358; }
+    .home-item a { font-weight: 600; }
+    .home-item img {
+        max-width: 320px; max-height: 220px;
+        border-radius: 8px; margin-top: 6px; object-fit: cover;
+    }
+</style>
+
+{% for s in sections %}
+<details class="accordion">
+    <summary>{{ s.title }}</summary>
+    <div class="accordion-body">
+        {% if s.is_schedule %}
+            {% for section_id, days in schedule_by_day.items %}
+                {% if section_id == s.id %}
+                    {% for day_name, entries in days.items %}
+                        <div class="card" style="margin-bottom: 12px;">
+                            <h3 style="margin-top: 0;">{{ day_name }}</h3>
+                            <table class="table" style="margin-bottom: 0;">
+                                <tr>
+                                    <th>Время</th><th>Группа</th><th>Предмет</th>
+                                    <th>Преподаватель</th><th>Аудитория</th>
+                                </tr>
+                                {% for e in entries %}
+                                <tr>
+                                    <td>{{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }}</td>
+                                    <td>{{ e.group }}</td>
+                                    <td>{{ e.subject }}</td>
+                                    <td>{{ e.teacher.short_name }}</td>
+                                    <td>{{ e.room|default:"—" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {% if s.items.all %}
+            {% for item in s.items.all %}
+            <div class="home-item">
+                {% if item.title %}<h4>{{ item.title }}</h4>{% endif %}
+                {% if item.text %}<p>{{ item.text|linebreaksbr }}</p>{% endif %}
+                {% if item.file %}
+                    {% if ".jpg" in item.file.name or ".jpeg" in item.file.name or ".png" in item.file.name or ".webp" in item.file.name or ".gif" in item.file.name %}
+                        <img src="{{ item.file.url }}" alt="{{ item.title }}">
+                    {% else %}
+                        <a href="{{ item.file.url }}" target="_blank">📎 Скачать файл</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% elif not s.is_schedule %}
+            <p class="empty">Пока нет записей в этом разделе.</p>
+        {% endif %}
+    </div>
+</details>
+{% endfor %}
+{% endblock %}

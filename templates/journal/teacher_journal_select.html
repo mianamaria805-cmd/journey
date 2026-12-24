@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Журнал{% endblock %}
+
+{% block content %}
+<h2>Журнал — выбор пары</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}" class="active">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}">Задолженности</a>
+</div>
+
+<h3>Выберите группу и пару</h3>
+{% if entries %}
+<table class="table">
+    <tr><th>День</th><th>Время</th><th>Группа</th><th>Предмет</th><th>Аудитория</th><th>Действие</th></tr>
+    {% for e in entries %}
+    <tr>
+        <td>{{ e.get_day_display }}</td>
+        <td>{{ e.start_time|time:"H:i" }}–{{ e.end_time|time:"H:i" }}</td>
+        <td>{{ e.group }}</td>
+        <td>{{ e.subject }}</td>
+        <td>{{ e.room|default:"—" }}</td>
+        <td><a class="btn" href="{% url 'journal:teacher_journal' e.id %}">Открыть журнал</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">У вас нет пар в расписании.</p>
+{% endif %}
+{% endblock %}

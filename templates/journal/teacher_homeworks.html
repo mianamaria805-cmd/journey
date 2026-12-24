@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Домашние задания{% endblock %}
+
+{% block content %}
+<h2>Выданные домашние задания</h2>
+
+<div class="tabs">
+    <a href="{% url 'journal:teacher_dashboard' %}">Обзор</a>
+    <a href="{% url 'journal:teacher_journal_select' %}">Журнал</a>
+    <a href="{% url 'journal:teacher_create_homework' %}">Выдать задание</a>
+    <a href="{% url 'journal:teacher_homeworks' %}" class="active">Домашние задания</a>
+    <a href="{% url 'journal:teacher_debts' %}">Задолженности</a>
+</div>
+
+{% if hw_list %}
+<table class="table">
+    <tr>
+        <th>Дата</th>
+        <th>Группа</th>
+        <th>Предмет</th>
+        <th>Задание</th>
+        <th>Способ сдачи</th>
+        <th>Срок</th>
+        <th>Сдано</th>
+        <th>Действие</th>
+    </tr>
+    {% for item in hw_list %}
+    <tr>
+        <td>{{ item.homework.created_at|date:"d.m.Y" }}</td>
+        <td>{{ item.homework.group }}</td>
+        <td>{{ item.homework.subject }}</td>
+        <td><strong>{{ item.homework.title }}</strong><br>
+            <span style="color:#7b849a; font-size:13px;">{{ item.homework.description }}</span>
+        </td>
+        <td>
+            {% if item.homework.submission_type == 'file' %}
+                <span style="color:#2f6fdb;">Файлом</span>
+            {% else %}
+                <span style="color:#ffb547;">Письменно на паре</span>
+            {% endif %}
+        </td>
+        <td>{{ item.homework.due_date|date:"d.m.Y"|default:"—" }}</td>
+        <td>{{ item.submitted_count }} / {{ item.total_students }}</td>
+        <td>
+            <a class="btn" href="{% url 'journal:teacher_homework_submissions' item.homework.id %}">
+                Посмотреть ответы
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="empty">Вы ещё не выдавали домашние задания.</p>
+{% endif %}
+{% endblock %}

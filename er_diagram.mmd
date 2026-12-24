@@ -1,0 +1,128 @@
+erDiagram
+    accounts_user {
+        int id PK
+        string password
+        date last_login
+        bool is_superuser
+        string username
+        bool is_staff
+        bool is_active
+        date date_joined
+        string role
+        string patronymic
+        string email
+        string first_name
+        string last_name
+        bool must_change_password
+        int group_id FK
+    }
+    journal_group {
+        int id PK
+        string name
+    }
+    journal_subject {
+        int id PK
+        string name
+    }
+    journal_teacherprofile {
+        int id PK
+        int user_id FK
+    }
+    journal_scheduleentry {
+        int id PK
+        int day
+        time start_time
+        time end_time
+        int group_id FK
+        int subject_id FK
+        int teacher_id FK
+        string room
+    }
+    journal_grade {
+        int id PK
+        int student_id FK
+        int subject_id FK
+        int teacher_id FK
+        int value
+        date date
+        string comment
+    }
+    journal_attendance {
+        int id PK
+        int student_id FK
+        int schedule_entry_id FK
+        date date
+        string status
+    }
+    journal_homework {
+        int id PK
+        int teacher_id FK
+        int group_id FK
+        int subject_id FK
+        string title
+        text description
+        string file
+        date due_date
+        string submission_type
+        date created_at
+    }
+    journal_homeworksubmission {
+        int id PK
+        int homework_id FK
+        int student_id FK
+        string file
+        string comment
+        date submitted_at
+    }
+    journal_debt {
+        int id PK
+        int student_id FK
+        int subject_id FK
+        string description
+        bool is_closed
+        date created_at
+    }
+    journal_appeal {
+        int id PK
+        int student_id FK
+        text message
+        date created_at
+        bool is_reviewed
+        text admin_comment
+    }
+    journal_homesection {
+        int id PK
+        string slug
+        string title
+        bool is_schedule
+    }
+    journal_homeitem {
+        int id PK
+        int section_id FK
+        string title
+        text text
+        string file
+        date created_at
+    }
+    journal_group ||--o{ accounts_user : "group"
+    accounts_user ||--o{ journal_teacherprofile : "user"
+    journal_teacherprofile }o--o{ journal_subject : "subjects"
+    journal_teacherprofile }o--o{ journal_group : "groups"
+    journal_group ||--o{ journal_scheduleentry : "group"
+    journal_subject ||--o{ journal_scheduleentry : "subject"
+    accounts_user ||--o{ journal_scheduleentry : "teacher"
+    accounts_user ||--o{ journal_grade : "student"
+    journal_subject ||--o{ journal_grade : "subject"
+    accounts_user ||--o{ journal_grade : "teacher"
+    accounts_user ||--o{ journal_attendance : "student"
+    journal_scheduleentry ||--o{ journal_attendance : "schedule_entry"
+    accounts_user ||--o{ journal_homework : "teacher"
+    journal_group ||--o{ journal_homework : "group"
+    journal_subject ||--o{ journal_homework : "subject"
+    journal_homework }o--o{ accounts_user : "students"
+    journal_homework ||--o{ journal_homeworksubmission : "homework"
+    accounts_user ||--o{ journal_homeworksubmission : "student"
+    accounts_user ||--o{ journal_debt : "student"
+    journal_subject ||--o{ journal_debt : "subject"
+    accounts_user ||--o{ journal_appeal : "student"
+    journal_homesection ||--o{ journal_homeitem : "section"
